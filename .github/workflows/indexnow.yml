@@ -1,0 +1,27 @@
+name: IndexNow 검색엔진 색인 요청
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pages 배포 대기 후 첫 화면 주소를 빙·네이버에 제출
+        env:
+          HOST: youtube.acns.co.kr
+          KEY: 99955c2dcb9c26d7ad59a60c8d54df47
+        run: |
+          sleep 120
+          for EP in https://api.indexnow.org/indexnow https://searchadvisor.naver.com/indexnow; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$EP" -H 'Content-Type: application/json; charset=utf-8' \
+              --data "{\"host\":\"$HOST\",\"key\":\"$KEY\",\"keyLocation\":\"https://$HOST/$KEY.txt\",\"urlList\":[\"https://$HOST/\"]}")
+            echo "$EP -> HTTP $CODE"
+          done
